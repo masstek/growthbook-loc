@@ -1,4 +1,5 @@
 import cronstrue from "cronstrue";
+import "cronstrue/locales/ru";
 import React, { useEffect, useState } from "react";
 import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import isEqual from "lodash/isEqual";
@@ -38,6 +39,7 @@ import {
   useOrganizationMetricDefaults,
 } from "@/hooks/useOrganizationMetricDefaults";
 import { useUser } from "@/services/UserContext";
+import { cronLocale, translate, useLocale } from "@/services/i18n";
 import { useCurrency } from "@/hooks/useCurrency";
 import useURLHash from "@/hooks/useURLHash";
 import OrganizationAndLicenseSettings from "@/components/GeneralSettings/OrganizationAndLicenseSettings";
@@ -101,6 +103,7 @@ function applyApprovalFlowEntitlements(
 }
 
 const GeneralSettingsPage = (): React.ReactElement => {
+  const { locale } = useLocale();
   const { refreshOrganization, settings, organization, hasCommercialFeature } =
     useUser();
   const [saveMsg, setSaveMsg] = useState(false);
@@ -326,7 +329,8 @@ const GeneralSettingsPage = (): React.ReactElement => {
       `${cronstrue.toString(cron, {
         throwExceptionOnParseError: false,
         verbose: true,
-      })} (UTC time)`,
+        locale: cronLocale(),
+      })} ${translate("(UTC time)")}`,
     );
   }
 
@@ -404,6 +408,10 @@ const GeneralSettingsPage = (): React.ReactElement => {
       }
     }
   }, [settings, hasRequireApprovals]);
+
+  useEffect(() => {
+    updateCronString();
+  }, [locale]);
 
   useEffect(() => {
     form.setValue(
